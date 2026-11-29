@@ -96,6 +96,24 @@ for (const item of items) {
     }
 });
 
+app.put('/lessons/:id', async function(req, res) {
+    try {
+        const database = client.db('snoopyschool');
+        const id = Number(req.params.id);
+
+        const result = await database.collection('lesson')
+            .updateOne({ id: id }, { $set: req.body });
+
+        if (result.matchedCount === 0) {
+            return res.status(404).json({ error: 'Lesson not found' });
+        }
+
+        res.json({ message: 'Lesson updated successfully' });
+    } catch (error) {
+        res.status(500).json({ error: 'Failed to update lesson' });
+    }
+});
+
 app.listen(PORT, function() {
     console.log('Server running on port ' + PORT);
 });
