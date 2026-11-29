@@ -26,6 +26,21 @@ connectDB();
 // Retrieve lessons from the existing 'lesson' collection
 app.get('/lessons', async function(req, res) {
     try {
+
+const { firstName, lastName, phone, items } = req.body;
+
+const lettersOnly = /^[A-Za-z]+$/;
+const phoneNumber = /^[0-9]{11}$/;
+
+if (!lettersOnly.test(firstName) ||
+    !lettersOnly.test(lastName) ||
+    !phoneNumber.test(phone)) {
+
+    return res.status(400).json({
+        error: 'Please enter a valid name and 11-digit phone number'
+    });
+}
+
         const database = client.db('snoopyschool');
         const lessons = await database.collection('lesson').find({}).toArray();
         res.json(lessons);
@@ -38,6 +53,20 @@ app.get('/lessons', async function(req, res) {
 // PRACTICE ONLY: Save a test order. Add validation and stock checks before real bookings.
 app.post('/orders', async function(req, res) {
     try {
+    const { firstName, lastName, phone, items } = req.body;
+
+    const lettersOnly = /^[A-Za-z]+$/;
+    const phoneNumber = /^[0-9]{11}$/;
+
+    if (!lettersOnly.test(firstName) ||
+        !lettersOnly.test(lastName) ||
+        !phoneNumber.test(phone)) {
+
+    return res.status(400).json({
+        error: 'Please enter a valid name and 11-digit phone number'
+    });
+}
+
         const database = client.db('snoopyschool');
         const result = await database.collection('order').insertOne(req.body);
         res.status(201).json({
