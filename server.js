@@ -67,6 +67,23 @@ app.post('/orders', async function(req, res) {
     });
 }
 
+if (!Array.isArray(items) || items.length === 0) {
+    return res.status(400).json({
+        error: 'Please select at least one lesson'
+    });
+}
+
+for (const item of items) {
+    if (!Number.isInteger(item.id) ||
+        !Number.isInteger(item.quantity) ||
+        item.quantity < 1) {
+
+        return res.status(400).json({
+            error: 'Invalid lesson ID or quantity'
+        });
+    }
+}
+
         const database = client.db('snoopyschool');
         const result = await database.collection('order').insertOne(req.body);
         res.status(201).json({
