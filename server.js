@@ -24,21 +24,26 @@ async function connectDB() {
 connectDB();
 
 // Retrieve lessons from the existing 'lesson' collection
+
 app.get('/lessons', async function(req, res) {
     try {
+        const database = client.db('snoopyschool');
 
-const { firstName, lastName, phone, items } = req.body;
+        const lessons = await database.collection('lesson')
+            .find({})
+            .toArray();
 
-const lettersOnly = /^[A-Za-z]+$/;
-const phoneNumber = /^[0-9]{11}$/;
+        res.json(lessons);
 
-if (!lettersOnly.test(firstName) ||
-    !lettersOnly.test(lastName) ||
-    !phoneNumber.test(phone)) {
+    } catch (error) {
+        console.log('Error loading lessons:', error.message);
+        res.status(500).json({
+            error: 'Failed to load lessons'
+        });
+    }
+});
 
-    return res.status(400).json({
-        error: 'Please enter a valid name and 11-digit phone number'
-    });
+
 }
 
         const database = client.db('snoopyschool');
