@@ -109,6 +109,25 @@ for (const item of items) {
 }
 
         const database = client.db('snoopyschool');
+
+const lessonCollection = database.collection('lesson');
+
+for (const item of items) {
+    const lesson = await lessonCollection.findOne({ id: item.id });
+
+    if (!lesson) {
+        return res.status(404).json({
+            error: 'Lesson not found'
+        });
+    }
+
+    if (lesson.availableInventory < item.quantity) {
+        return res.status(400).json({
+            error: 'Not enough spaces for ' + lesson.title
+        });
+    }
+}
+
         const result = await database.collection('order').insertOne(req.body);
         res.status(201).json({
             message: 'Order saved successfully!',
