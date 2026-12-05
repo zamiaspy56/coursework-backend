@@ -44,16 +44,7 @@ app.get('/lessons', async function(req, res) {
 });
 
 
-}
 
-        const database = client.db('snoopyschool');
-        const lessons = await database.collection('lesson').find({}).toArray();
-        res.json(lessons);
-    } catch (error) {
-        console.log('Error loading lessons:', error.message);
-        res.status(500).json({ error: 'Failed to load lessons' });
-    }
-});
 
 // PRACTICE ONLY: Save a test order. Add validation and stock checks before real bookings.
 app.post('/orders', async function(req, res) {
