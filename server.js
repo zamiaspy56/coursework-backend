@@ -2,6 +2,7 @@
 require('dotenv').config();
 const { MongoClient } = require('mongodb');
 const express = require('express');
+const path = require('path');
 
 const app = express();
 const PORT = 3000;
@@ -12,6 +13,14 @@ app.use(express.json());
 app.use(function(req, res, next) {
     console.log(req.method + ' ' + req.url);
     next();
+});
+
+app.use('/images', express.static(path.join(__dirname, 'images')));
+
+app.use('/images', function(req, res) {
+    res.status(404).json({
+        error: 'Image not found'
+    });
 });
 
 
