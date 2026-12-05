@@ -6,10 +6,9 @@ const express = require('express');
 const app = express();
 const PORT = 3000;
 
-// Read JSON sent in requests
 app.use(express.json());
 
-// Log every incoming request
+
 app.use(function(req, res, next) {
     console.log(req.method + ' ' + req.url);
     next();
