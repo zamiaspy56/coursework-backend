@@ -9,6 +9,13 @@ const PORT = 3000;
 // Read JSON sent in requests
 app.use(express.json());
 
+// Log every incoming request
+app.use(function(req, res, next) {
+    console.log(req.method + ' ' + req.url);
+    next();
+});
+
+
 // Connect to the existing MongoDB Atlas database
 const client = new MongoClient(process.env.MONGODB_URI);
 
