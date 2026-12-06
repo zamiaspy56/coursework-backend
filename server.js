@@ -208,12 +208,36 @@ app.put('/lessons/:id', async function(req, res) {
         const database = client.db('snoopyschool');
         const id = Number(req.params.id);
 
-        const result = await database.collection('lesson')
-            .updateOne({ id: id }, { $set: req.body });
+        
+const lessonCollection = database.collection('lesson');
 
-        if (result.matchedCount === 0) {
-            return res.status(404).json({ error: 'Lesson not found' });
-        }
+let filter = { id: id };
+let changes = req.body;
+
+
+if (changes.syncInventory === true) {
+    // Only synchronize if the inventory still matches.
+    filter.availableInventory = changes.availableInventory;
+
+    changes = {
+        availableInventory: changes.availableInventory
+    };
+}
+
+
+const result = await lessonCollection.updateOne(
+    filter,
+    { $set: changes }
+);
+
+
+        
+if (result.matchedCount === 0) {
+    return res.status(409).json({
+        error: 'Lesson unavailable or inventory has changed'
+    });
+}
+
 
         res.json({ message: 'Lesson updated successfully' });
     } catch (error) {
