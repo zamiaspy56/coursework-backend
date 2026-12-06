@@ -80,14 +80,14 @@ app.post('/orders', async function(req, res) {
     const { firstName, lastName, phone, items } = req.body;
 
     const lettersOnly = /^[A-Za-z]+$/;
-    const phoneNumber = /^[0-9]{11}$/;
+    const phoneNumber = /^[0-9]{10,}$/;
 
     if (!lettersOnly.test(firstName) ||
         !lettersOnly.test(lastName) ||
         !phoneNumber.test(phone)) {
 
     return res.status(400).json({
-        error: 'Please enter a valid name and 11-digit phone number'
+        error: 'Please enter a valid name and phone number with at least 10 digits'
     });
 }
 
