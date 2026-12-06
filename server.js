@@ -268,6 +268,32 @@ app.get('/enrolment/:lessonid', async function(req, res) {
     }
 });
 
+app.get('/search', async function(req, res) {
+    try {
+        const keyword = String(req.query.q || '').toLowerCase();
+
+        const database = client.db('snoopyschool');
+        const lessons = await database.collection('lesson')
+            .find({})
+            .toArray();
+
+        const results = lessons.filter(function(lesson) {
+            return [
+                lesson.title,
+                lesson.location,
+                lesson.price,
+                lesson.availableInventory
+            ].some(function(value) {
+                return String(value).toLowerCase().includes(keyword);
+            });
+        });
+
+        res.json(results);
+    } catch (error) {
+        res.status(500).json({ error: 'Search failed' });
+    }
+});
+
 app.listen(PORT, function() {
     console.log('Server running on port ' + PORT);
 });
