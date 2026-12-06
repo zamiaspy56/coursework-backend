@@ -245,6 +245,29 @@ if (result.matchedCount === 0) {
     }
 });
 
+app.get('/enrolment/:lessonid', async function(req, res) {
+    try {
+        const lessonId = Number(req.params.lessonid);
+        const database = client.db('snoopyschool');
+
+        const result = await database.collection('order').aggregate([
+            { $unwind: '$items' },
+            { $match: { 'items.id': lessonId } },
+            { $group: {
+                _id: null,
+                total: { $sum: '$items.quantity' }
+            }}
+        ]).toArray();
+
+        res.json({
+            lessonId: lessonId,
+            enrolment: result.length ? result[0].total : 0
+        });
+    } catch (error) {
+        res.status(500).json({ error: 'Failed to get enrolment' });
+    }
+});
+
 app.listen(PORT, function() {
     console.log('Server running on port ' + PORT);
 });
