@@ -137,12 +137,45 @@ for (const item of items) {
 }
 
    
-const result = await database.collection('order').insertOne(req.body);
 
-res.status(201).json({
-    message: 'Order saved successfully!',
-    orderId: result.insertedId
-});
+const session = client.startSession();
+
+try {
+    let orderId;
+
+    await session.withTransaction(async function() {
+        for (const item of items) {
+            const update = await lessonCollection.updateOne(
+                {
+                    id: item.id,
+                    availableInventory: { $gte: item.quantity }
+                },
+                {
+                    $inc: { availableInventory: -item.quantity }
+                },
+                { session: session }
+            );
+
+            if (update.matchedCount === 0) {
+                throw new Error('Not enough spaces available');
+            }
+        }
+
+        const result = await database.collection('order')
+            .insertOne(req.body, { session: session });
+
+        orderId = result.insertedId;
+    });
+
+    res.status(201).json({
+        message: 'Order saved successfully!',
+        orderId: orderId
+    });
+
+} finally {
+    await session.endSession();
+}
+
 
     } catch (error) {
         console.log('Error saving order:', error.message);
