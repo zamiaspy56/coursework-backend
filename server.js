@@ -108,9 +108,17 @@ for (const item of items) {
     }
 }
 
-        const database = client.db('snoopyschool');
+const lessonIds = items.map(item => item.id);
 
+if (new Set(lessonIds).size !== lessonIds.length) {
+    return res.status(400).json({
+        error: 'Duplicate lesson IDs are not allowed'
+    });
+}
+
+const database = client.db('snoopyschool');
 const lessonCollection = database.collection('lesson');
+
 
 for (const item of items) {
     const lesson = await lessonCollection.findOne({ id: item.id });
@@ -128,15 +136,14 @@ for (const item of items) {
     }
 }
 
-    const result = await database.collection('order').insertOne(req.body);
-        res.status(201).json({
-        message: 'Order saved successfully!',
-        orderId: result.insertedId
+   
+const result = await database.collection('order').insertOne(req.body);
+
+res.status(201).json({
+    message: 'Order saved successfully!',
+    orderId: result.insertedId
 });
-        res.status(201).json({
-            message: 'Order saved successfully!',
-            orderId: result.insertedId
-        });
+
     } catch (error) {
         console.log('Error saving order:', error.message);
         res.status(500).json({ error: 'Failed to save order' });
@@ -145,6 +152,8 @@ for (const item of items) {
 
 app.put('/lessons/:id', async function(req, res) {
     try {
+
+
         const database = client.db('snoopyschool');
         const id = Number(req.params.id);
 
