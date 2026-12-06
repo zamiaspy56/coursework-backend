@@ -128,7 +128,11 @@ for (const item of items) {
     }
 }
 
-        const result = await database.collection('order').insertOne(req.body);
+    const result = await database.collection('order').insertOne(req.body);
+        res.status(201).json({
+        message: 'Order saved successfully!',
+        orderId: result.insertedId
+});
         res.status(201).json({
             message: 'Order saved successfully!',
             orderId: result.insertedId
