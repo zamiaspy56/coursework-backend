@@ -139,6 +139,8 @@ for (const item of items) {
 }
 
    
+const updatedLessons = [];
+
 
 const session = client.startSession();
 
@@ -160,19 +162,33 @@ try {
 
             if (update.matchedCount === 0) {
                 throw new Error('Not enough spaces available');
-            }
+            
         }
 
+        const updatedLesson = await lessonCollection.findOne(
+            { id: item.id },
+            { session: session }
+        );
+        
+        updatedLessons.push({
+            id: item.id,
+            availableInventory: updatedLesson.availableInventory
+        });
+    }
+        
         const result = await database.collection('order')
             .insertOne(req.body, { session: session });
 
         orderId = result.insertedId;
     });
 
+
     res.status(201).json({
         message: 'Order saved successfully!',
-        orderId: orderId
+        orderId: orderId,
+        updatedLessons: updatedLessons
     });
+    
 
 } finally {
     await session.endSession();
