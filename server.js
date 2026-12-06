@@ -294,6 +294,20 @@ app.get('/search', async function(req, res) {
     }
 });
 
+app.get('/teachers', async function(req, res) {
+    try {
+        const database = client.db('snoopyschool');
+
+        const teachers = await database.collection('teacher')
+            .find({})
+            .toArray();
+
+        res.json(teachers);
+    } catch (error) {
+        res.status(500).json({ error: 'Failed to load teachers' });
+    }
+});
+
 app.listen(PORT, function() {
     console.log('Server running on port ' + PORT);
 });
