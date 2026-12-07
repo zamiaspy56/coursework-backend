@@ -1,4 +1,4 @@
-// Load environment variables and libraries
+
 require('dotenv').config();
 const { MongoClient } = require('mongodb');
 const express = require('express');
@@ -74,7 +74,6 @@ app.get('/lessons', async function(req, res) {
 
 
 
-// PRACTICE ONLY: Save a test order. Add validation and stock checks before real bookings.
 app.post('/orders', async function(req, res) {
     try {
     const { firstName, lastName, phone, items } = req.body;
